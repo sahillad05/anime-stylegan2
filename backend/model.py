@@ -138,36 +138,54 @@ def generate_random_anime(G, seed: int, truncation_psi: float = 0.7):
 
 def generate_text_to_anime(
     G, clip_model, device, text_prompt: str,
-    steps: int = 120, lr: float = 0.05, truncation_psi: float = 0.6,
+    steps: int = 50, lr: float = 0.05, truncation_psi: float = 0.7,
 ):
-    """CLIP-guided latent optimisation toward a text prompt."""
+    """CLIP-guided latent optimisation toward a text prompt using W space."""
     import torch
     import clip
     from PIL import Image
 
+    # Encode prompt
     tokens = clip.tokenize([text_prompt]).to(device)
     with torch.no_grad():
         text_features = clip_model.encode_text(tokens)
         text_features = text_features / text_features.norm(dim=-1, keepdim=True)
 
-    z = torch.randn([1, G.z_dim], device=device, requires_grad=True)
-    optimizer = torch.optim.Adam([z], lr=lr)
+    # We must optimize the disentangled W space, NOT Z space.
+    z = torch.randn([1, G.z_dim], device=device)
+    with torch.no_grad():
+        # w has shape [1, num_ws, w_dim]
+        w = G.mapping(z, None, truncation_psi=truncation_psi)
+    
+    w.requires_grad = True
+    optimizer = torch.optim.Adam([w], lr=lr)
 
     for _ in range(steps):
         optimizer.zero_grad()
-        img = G(z, None, truncation_psi=truncation_psi,
-                noise_mode="const", force_fp32=True)
+        
+        # Generator synthesis expects W
+        try:
+            img = G.synthesis(w, noise_mode="const", force_fp32=True)
+        except TypeError:
+            img = G.synthesis(w, noise_mode="const")
+            
         img_01 = (img + 1) / 2
         img_224 = torch.nn.functional.interpolate(
             img_01, size=(224, 224), mode="bilinear", align_corners=False)
+            
         image_features = clip_model.encode_image(img_224)
         image_features = image_features / image_features.norm(dim=-1, keepdim=True)
+        
         loss = 1 - torch.cosine_similarity(image_features, text_features).mean()
         loss.backward()
         optimizer.step()
 
     with torch.no_grad():
-        final = G(z, None, truncation_psi=truncation_psi, noise_mode="const")
+        try:
+            final = G.synthesis(w, noise_mode="const", force_fp32=True)
+        except TypeError:
+            final = G.synthesis(w, noise_mode="const")
+            
     final = (final.clamp(-1, 1) + 1) / 2
     final = (final * 255).to(torch.uint8)
     return Image.fromarray(final[0].permute(1, 2, 0).cpu().numpy())
