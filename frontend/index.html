@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyleGAN2 ✦ Anime Generator</title>
+  <meta name="description" content="AI-powered anime face generation using StyleGAN2-ADA. Generate unique anime characters from random seeds, text prompts, or attribute sliders." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       PARTICLES CANVAS (THREE.JS STARS)
+  ═══════════════════════════════════════════════════════ -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════════════════════ -->
+  <nav id="navbar" class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <span class="logo-icon">🌸</span>
+        <span class="logo-text">AnimeGAN</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#gallery"   class="nav-link" data-section="gallery">Gallery</a></li>
+        <li><a href="#generate"  class="nav-link" data-section="generate">Generate</a></li>
+        <li><a href="#about"     class="nav-link" data-section="about">About</a></li>
+      </ul>
+      <div class="nav-status" id="nav-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav-mobile" id="nav-mobile">
+      <a href="#gallery"  class="nm-link">Gallery</a>
+      <a href="#generate" class="nm-link">Generate</a>
+      <a href="#about"    class="nm-link">About</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════════════════ -->
+  <section id="hero" class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <!-- 3-D floating card decoration -->
+    <div class="hero-3d-scene" id="hero3d">
+      <div class="card-3d card-3d-1">
+        <img src="/static/demo_images/anime_seed_1.png" alt="" class="card-3d-img" onerror="this.parentElement.style.display='none'" />
+      </div>
+      <div class="card-3d card-3d-2">
+        <img src="/static/demo_images/anime_seed_51.png" alt="" class="card-3d-img" onerror="this.parentElement.style.display='none'" />
+      </div>
+      <div class="card-3d card-3d-3">
+        <img src="/static/demo_images/anime_seed_8.png" alt="" class="card-3d-img" onerror="this.parentElement.style.display='none'" />
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge reveal">✦ AI-Powered Generative Art ✦</div>
+      <h1 class="hero-title reveal">
+        StyleGAN2<br/>
+        <span class="gradient-text">Anime Generator</span>
+      </h1>
+      <p class="hero-sub reveal">
+        Create stunning, unique anime characters powered by deep learning.
+        Generate from random seeds, text descriptions, or sculpt every
+        attribute with precision controls.
+      </p>
+      <div class="hero-chips reveal">
+        <span class="chip">StyleGAN2-ADA</span>
+        <span class="chip">64×64 Faces</span>
+        <span class="chip">CLIP Guided</span>
+        <span class="chip">PyTorch</span>
+      </div>
+      <div class="hero-cta reveal">
+        <a href="#generate" class="btn-primary glow-btn">🎨 Start Generating</a>
+        <a href="#gallery"  class="btn-secondary">✨ View Gallery</a>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="scroll-mouse">
+        <div class="scroll-wheel"></div>
+      </div>
+      <span>Scroll to explore</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       STATS BAR
+  ═══════════════════════════════════════════════════════ -->
+  <section class="stats-bar reveal-section">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-num" data-count="64">0</div>
+        <div class="stat-label">Output Resolution</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="512">0</div>
+        <div class="stat-label">Latent Dimensions</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="100">0</div>
+        <div class="stat-label">Training Snapshots</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="9999999">0</div>
+        <div class="stat-label">Possible Seeds</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DEMO GALLERY
+  ═══════════════════════════════════════════════════════ -->
+  <section id="gallery" class="section gallery-section">
+    <div class="section-header reveal">
+      <div class="section-badge">Demo Gallery</div>
+      <h2 class="section-title">Generated <span class="gradient-text">Samples</span></h2>
+      <p class="section-sub">Anime faces generated by StyleGAN2-ADA at 64×64 resolution</p>
+    </div>
+
+    <div id="gallery-grid" class="gallery-grid">
+      <!-- filled by gallery.js -->
+      <div class="gallery-skeleton"></div>
+      <div class="gallery-skeleton"></div>
+      <div class="gallery-skeleton"></div>
+      <div class="gallery-skeleton"></div>
+      <div class="gallery-skeleton"></div>
+      <div class="gallery-skeleton"></div>
+    </div>
+
+    <div class="gallery-info reveal">
+      <div class="info-card">
+        <div class="info-icon">🧠</div>
+        <h3>StyleGAN2-ADA</h3>
+        <p>Adaptive discriminator augmentation enables training on limited datasets while maintaining image quality.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">⚡</div>
+        <h3>64×64 Resolution</h3>
+        <p>Fast inference. Each image generates in milliseconds with pixelated crisp rendering.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🎨</div>
+        <h3>CLIP Guided</h3>
+        <p>Text-to-image guidance using OpenAI CLIP to steer latent space toward your description.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       GENERATOR SECTION
+  ═══════════════════════════════════════════════════════ -->
+  <section id="generate" class="section generate-section">
+    <div class="section-header reveal">
+      <div class="section-badge">AI Generator</div>
+      <h2 class="section-title">Create <span class="gradient-text">Anime Art</span></h2>
+      <p class="section-sub">Choose your generation mode — random, text-guided, or attribute-controlled</p>
+    </div>
+
+    <!-- Model Status -->
+    <div class="model-status reveal" id="model-status">
+      <div class="ms-item" id="ms-model">
+        <span class="ms-dot"></span> Model
+      </div>
+      <div class="ms-item" id="ms-clip">
+        <span class="ms-dot"></span> CLIP
+      </div>
+      <div class="ms-item" id="ms-device">
+        <span class="ms-dot"></span> Device
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar reveal" role="tablist">
+      <button class="tab-btn active" data-tab="random" role="tab" id="tab-random">🎲 Random Generate</button>
+      <button class="tab-btn"        data-tab="text"   role="tab" id="tab-text">📝 Text → Anime</button>
+      <button class="tab-btn"        data-tab="sliders" role="tab" id="tab-sliders">🎚️ Attribute Sliders</button>
+    </div>
+
+    <!-- ── TAB: RANDOM ── -->
+    <div class="tab-panel active" id="panel-random" role="tabpanel">
+      <div class="gen-card glass-card reveal">
+        <div class="gen-controls">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Seed
+              <span class="ctrl-hint">0 – 9 999 999</span>
+            </label>
+            <input type="number" id="r-seed" class="ctrl-input" value="42" min="0" max="9999999" />
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">Truncation ψ
+              <span class="ctrl-hint" id="r-trunc-val">0.70</span>
+            </label>
+            <input type="range" id="r-trunc" class="ctrl-slider" min="0.1" max="1.5" step="0.05" value="0.7" />
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">How many?
+              <span class="ctrl-hint" id="r-count-val">1</span>
+            </label>
+            <input type="range" id="r-count" class="ctrl-slider" min="1" max="9" step="1" value="1" />
+          </div>
+        </div>
+        <div class="gen-btn-row">
+          <button class="btn-generate" id="btn-random">🎲 Generate</button>
+        </div>
+      </div>
+
+      <div id="result-random" class="result-area"></div>
+    </div>
+
+    <!-- ── TAB: TEXT ── -->
+    <div class="tab-panel" id="panel-text" role="tabpanel">
+      <div class="clip-warning glass-card reveal" id="clip-warning" style="display:none">
+        ⚠️ CLIP is not installed. Run:
+        <code>pip install git+https://github.com/openai/CLIP.git</code>
+      </div>
+
+      <div class="gen-card glass-card reveal">
+        <div class="ctrl-group" style="margin-bottom:1.5rem">
+          <label class="ctrl-label">Describe your character</label>
+          <input type="text" id="t-prompt" class="ctrl-input" value="anime girl with blue hair and glowing eyes" style="font-size:1rem" />
+        </div>
+        <div class="gen-controls">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Steps
+              <span class="ctrl-hint" id="t-steps-val">50</span>
+            </label>
+            <input type="range" id="t-steps" class="ctrl-slider" min="10" max="150" step="10" value="50" />
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">Learning Rate
+              <span class="ctrl-hint" id="t-lr-val">0.080</span>
+            </label>
+            <input type="range" id="t-lr" class="ctrl-slider" min="0.005" max="0.2" step="0.005" value="0.08" />
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">Truncation ψ
+              <span class="ctrl-hint" id="t-trunc-val">0.70</span>
+            </label>
+            <input type="range" id="t-trunc" class="ctrl-slider" min="0.1" max="1.5" step="0.05" value="0.7" />
+          </div>
+        </div>
+        <div class="gen-btn-row">
+          <button class="btn-generate" id="btn-text">📝 Generate from Text</button>
+        </div>
+      </div>
+
+      <div id="result-text" class="result-area"></div>
+    </div>
+
+    <!-- ── TAB: SLIDERS ── -->
+    <div class="tab-panel" id="panel-sliders" role="tabpanel">
+      <div class="gen-card glass-card reveal">
+        <div class="gen-controls" style="margin-bottom:1.2rem">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Base Seed</label>
+            <input type="number" id="s-seed" class="ctrl-input" value="42" min="0" max="9999999" />
+          </div>
+          <div class="ctrl-group" style="align-self:flex-end">
+            <button class="btn-generate" id="btn-base" style="width:100%">🎚️ Generate Base</button>
+          </div>
+        </div>
+
+        <div class="sliders-grid" id="attr-sliders">
+          <div class="sl-group">
+            <label class="ctrl-label">Brightness <span class="ctrl-hint" id="sl-br-val">1.0</span></label>
+            <input type="range" id="sl-br" class="ctrl-slider" min="0.5" max="2.0" step="0.1" value="1.0" />
+          </div>
+          <div class="sl-group">
+            <label class="ctrl-label">Contrast <span class="ctrl-hint" id="sl-co-val">1.0</span></label>
+            <input type="range" id="sl-co" class="ctrl-slider" min="0.5" max="2.0" step="0.1" value="1.0" />
+          </div>
+          <div class="sl-group">
+            <label class="ctrl-label">Saturation <span class="ctrl-hint" id="sl-sa-val">1.0</span></label>
+            <input type="range" id="sl-sa" class="ctrl-slider" min="0.0" max="2.0" step="0.1" value="1.0" />
+          </div>
+          <div class="sl-group">
+            <label class="ctrl-label">Sharpness <span class="ctrl-hint" id="sl-sh-val">1.0</span></label>
+            <input type="range" id="sl-sh" class="ctrl-slider" min="0.0" max="2.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <div class="gen-btn-row">
+          <button class="btn-generate" id="btn-adjust" disabled>✨ Apply Adjustments</button>
+        </div>
+      </div>
+
+      <div id="result-sliders" class="result-area"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       ABOUT / HOW IT WORKS
+  ═══════════════════════════════════════════════════════ -->
+  <section id="about" class="section about-section">
+    <div class="section-header reveal">
+      <div class="section-badge">How It Works</div>
+      <h2 class="section-title">The <span class="gradient-text">Technology</span></h2>
+    </div>
+
+    <div class="tech-timeline">
+      <div class="tl-item reveal">
+        <div class="tl-icon">🧬</div>
+        <div class="tl-content">
+          <h3>GAN Architecture</h3>
+          <p>StyleGAN2-ADA uses a mapping network and style-based generator to produce high-quality images. The discriminator uses adaptive augmentation to train on small datasets.</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-icon">🎯</div>
+        <div class="tl-content">
+          <h3>Latent Space</h3>
+          <p>512-dimensional latent space maps to image attributes. By traversing this space, you can control hair color, eye shape, expression and more — all learned automatically.</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-icon">📝</div>
+        <div class="tl-content">
+          <h3>CLIP Text Guidance</h3>
+          <p>OpenAI CLIP encodes text captions into an embedding space shared with images. Gradient descent on the latent code steers generation toward the text description.</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-icon">🚀</div>
+        <div class="tl-content">
+          <h3>FastAPI Backend</h3>
+          <p>Async REST API serving inferences via PyTorch. GPU-accelerated when CUDA is available, falls back gracefully to CPU for compatibility.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-glow"></div>
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">🌸</span>
+        <span class="logo-text">AnimeGAN</span>
+      </div>
+      <p class="footer-tagline">
+        Built with <span class="grad">StyleGAN2-ADA</span> · PyTorch · FastAPI
+      </p>
+      <p class="footer-copy">64×64 Anime Face Generation · CLIP Text Guidance</p>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════
+       LIGHTBOX
+  ═══════════════════════════════════════════════════════ -->
+  <div id="lightbox" class="lightbox" style="display:none">
+    <button class="lightbox-close" id="lightbox-close">✕</button>
+    <img id="lightbox-img" class="lightbox-img" alt="" />
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       LOADING OVERLAY
+  ═══════════════════════════════════════════════════════ -->
+  <div id="loader-overlay" class="loader-overlay" style="display:none">
+    <div class="loader-box">
+      <div class="loader-ring"></div>
+      <p class="loader-text" id="loader-text">Generating…</p>
+      <div class="loader-progress">
+        <div class="loader-bar" id="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/js/bg.js"></script>
+  <script src="/static/js/gallery.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
