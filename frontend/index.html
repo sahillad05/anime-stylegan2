@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StyleGAN2 ✦ Anime Generator</title>
-  <meta name="description" content="AI-powered anime face generation using StyleGAN2-ADA. Generate unique anime characters from random seeds, text prompts, or attribute sliders." />
+  <meta name="description"
+    content="AI-powered anime face generation using StyleGAN2-ADA. Generate unique anime characters from random seeds, text prompts, or attribute sliders." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
+
 <body>
 
   <!-- ═══════════════════════════════════════════════════════
@@ -27,9 +32,9 @@
         <span class="logo-text">AnimeGAN</span>
       </a>
       <ul class="nav-links">
-        <li><a href="#gallery"   class="nav-link" data-section="gallery">Gallery</a></li>
-        <li><a href="#generate"  class="nav-link" data-section="generate">Generate</a></li>
-        <li><a href="#about"     class="nav-link" data-section="about">About</a></li>
+        <li><a href="#gallery" class="nav-link" data-section="gallery">Gallery</a></li>
+        <li><a href="#generate" class="nav-link" data-section="generate">Generate</a></li>
+        <li><a href="#about" class="nav-link" data-section="about">About</a></li>
       </ul>
       <div class="nav-status" id="nav-status">
         <span class="status-dot" id="status-dot"></span>
@@ -40,9 +45,9 @@
       </button>
     </div>
     <div class="nav-mobile" id="nav-mobile">
-      <a href="#gallery"  class="nm-link">Gallery</a>
+      <a href="#gallery" class="nm-link">Gallery</a>
       <a href="#generate" class="nm-link">Generate</a>
-      <a href="#about"    class="nm-link">About</a>
+      <a href="#about" class="nm-link">About</a>
     </div>
   </nav>
 
@@ -57,20 +62,23 @@
     <!-- 3-D floating card decoration -->
     <div class="hero-3d-scene" id="hero3d">
       <div class="card-3d card-3d-1">
-        <img src="/static/demo_images/anime_seed_1.png" alt="" class="card-3d-img" onerror="this.parentElement.style.display='none'" />
+        <img src="/static/demo_images/anime_seed_1.png" alt="" class="card-3d-img"
+          onerror="this.parentElement.style.display='none'" />
       </div>
       <div class="card-3d card-3d-2">
-        <img src="/static/demo_images/anime_seed_51.png" alt="" class="card-3d-img" onerror="this.parentElement.style.display='none'" />
+        <img src="/static/demo_images/anime_seed_51.png" alt="" class="card-3d-img"
+          onerror="this.parentElement.style.display='none'" />
       </div>
       <div class="card-3d card-3d-3">
-        <img src="/static/demo_images/anime_seed_8.png" alt="" class="card-3d-img" onerror="this.parentElement.style.display='none'" />
+        <img src="/static/demo_images/anime_seed_8.png" alt="" class="card-3d-img"
+          onerror="this.parentElement.style.display='none'" />
       </div>
     </div>
 
     <div class="hero-content">
       <div class="hero-badge reveal">✦ AI-Powered Generative Art ✦</div>
       <h1 class="hero-title reveal">
-        StyleGAN2<br/>
+        StyleGAN2<br />
         <span class="gradient-text">Anime Generator</span>
       </h1>
       <p class="hero-sub reveal">
@@ -86,7 +94,7 @@
       </div>
       <div class="hero-cta reveal">
         <a href="#generate" class="btn-primary glow-btn">🎨 Start Generating</a>
-        <a href="#gallery"  class="btn-secondary">✨ View Gallery</a>
+        <a href="#gallery" class="btn-secondary">✨ View Gallery</a>
       </div>
     </div>
 
@@ -190,8 +198,8 @@
     <!-- Tab Bar -->
     <div class="tab-bar reveal" role="tablist">
       <button class="tab-btn active" data-tab="random" role="tab" id="tab-random">🎲 Random Generate</button>
-      <button class="tab-btn"        data-tab="text"   role="tab" id="tab-text">📝 Text → Anime</button>
-      <button class="tab-btn"        data-tab="sliders" role="tab" id="tab-sliders">🎚️ Attribute Sliders</button>
+      <button class="tab-btn" data-tab="text" role="tab" id="tab-text">📝 Text → Anime</button>
+      <button class="tab-btn" data-tab="sliders" role="tab" id="tab-sliders">🎚️ Attribute Sliders</button>
     </div>
 
     <!-- ── TAB: RANDOM ── -->
@@ -218,7 +226,7 @@
           </div>
         </div>
         <div class="gen-btn-row">
-          <button class="btn-generate" id="btn-random">🎲 Generate</button>
+          <button type="button" class="btn-generate" id="btn-random">🎲 Generate</button>
         </div>
       </div>
 
@@ -235,7 +243,8 @@
       <div class="gen-card glass-card reveal">
         <div class="ctrl-group" style="margin-bottom:1.5rem">
           <label class="ctrl-label">Describe your character</label>
-          <input type="text" id="t-prompt" class="ctrl-input" value="anime girl with blue hair and glowing eyes" style="font-size:1rem" />
+          <input type="text" id="t-prompt" class="ctrl-input" value="anime girl with blue hair and glowing eyes"
+            style="font-size:1rem" />
         </div>
         <div class="gen-controls">
           <div class="ctrl-group">
@@ -258,7 +267,7 @@
           </div>
         </div>
         <div class="gen-btn-row">
-          <button class="btn-generate" id="btn-text">📝 Generate from Text</button>
+          <button type="button" class="btn-generate" id="btn-text">📝 Generate from Text</button>
         </div>
       </div>
 
@@ -274,7 +283,7 @@
             <input type="number" id="s-seed" class="ctrl-input" value="42" min="0" max="9999999" />
           </div>
           <div class="ctrl-group" style="align-self:flex-end">
-            <button class="btn-generate" id="btn-base" style="width:100%">🎚️ Generate Base</button>
+            <button type="button" class="btn-generate" id="btn-base" style="width:100%">🎚️ Generate Base</button>
           </div>
         </div>
 
@@ -298,7 +307,7 @@
         </div>
 
         <div class="gen-btn-row">
-          <button class="btn-generate" id="btn-adjust" disabled>✨ Apply Adjustments</button>
+          <button type="button" class="btn-generate" id="btn-adjust" disabled>✨ Apply Adjustments</button>
         </div>
       </div>
 
@@ -320,28 +329,32 @@
         <div class="tl-icon">🧬</div>
         <div class="tl-content">
           <h3>GAN Architecture</h3>
-          <p>StyleGAN2-ADA uses a mapping network and style-based generator to produce high-quality images. The discriminator uses adaptive augmentation to train on small datasets.</p>
+          <p>StyleGAN2-ADA uses a mapping network and style-based generator to produce high-quality images. The
+            discriminator uses adaptive augmentation to train on small datasets.</p>
         </div>
       </div>
       <div class="tl-item reveal">
         <div class="tl-icon">🎯</div>
         <div class="tl-content">
           <h3>Latent Space</h3>
-          <p>512-dimensional latent space maps to image attributes. By traversing this space, you can control hair color, eye shape, expression and more — all learned automatically.</p>
+          <p>512-dimensional latent space maps to image attributes. By traversing this space, you can control hair
+            color, eye shape, expression and more — all learned automatically.</p>
         </div>
       </div>
       <div class="tl-item reveal">
         <div class="tl-icon">📝</div>
         <div class="tl-content">
           <h3>CLIP Text Guidance</h3>
-          <p>OpenAI CLIP encodes text captions into an embedding space shared with images. Gradient descent on the latent code steers generation toward the text description.</p>
+          <p>OpenAI CLIP encodes text captions into an embedding space shared with images. Gradient descent on the
+            latent code steers generation toward the text description.</p>
         </div>
       </div>
       <div class="tl-item reveal">
         <div class="tl-icon">🚀</div>
         <div class="tl-content">
           <h3>FastAPI Backend</h3>
-          <p>Async REST API serving inferences via PyTorch. GPU-accelerated when CUDA is available, falls back gracefully to CPU for compatibility.</p>
+          <p>Async REST API serving inferences via PyTorch. GPU-accelerated when CUDA is available, falls back
+            gracefully to CPU for compatibility.</p>
         </div>
       </div>
     </div>
@@ -390,4 +403,5 @@
   <script src="/static/js/gallery.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
+
 </html>

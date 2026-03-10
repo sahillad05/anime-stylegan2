@@ -232,15 +232,15 @@
         const txt = document.getElementById('loader-text');
         if (txt) txt.textContent = msg;
 
-        // Prevent instant flashing if request is very fast (wait 100ms before showing)
+        // Prevent instant flashing if request is very fast (wait 300ms before showing)
         loaderTimer = setTimeout(() => {
             if (ov) {
                 ov.style.transition = 'opacity 0.2s ease';
                 ov.style.display = 'flex';
                 // tiny delay to allow display flex to apply before opacity transition
-                setTimeout(() => ov.style.opacity = '1', 10);
+                setTimeout(() => ov.style.opacity = '1', 20);
             }
-        }, 100);
+        }, 300);
     }
 
     function hideLoader() {
